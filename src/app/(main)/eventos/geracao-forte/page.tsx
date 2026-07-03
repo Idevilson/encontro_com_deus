@@ -16,7 +16,8 @@ import imgBengtson from '@/assets/images/geracao-forte/palestrantes/paulo bengts
 import imgCarmona from '@/assets/images/geracao-forte/palestrantes/Martinho Carmona.jpg'
 import imgJunior from '@/assets/images/geracao-forte/palestrantes/Pr Junhao.jpg'
 import imgHeitor from '@/assets/images/geracao-forte/palestrantes/Pr Heitor Alexandre.jpg'
-import imgEvando from '@/assets/images/geracao-forte/palestrantes/Evando Filho.jpg'
+import imgRonisteu from '@/assets/images/geracao-forte/palestrantes/Pr Ronisteu Araujo.jpg'
+import imgEsterlita from '@/assets/images/geracao-forte/palestrantes/Pastora Esterlita Santos.jpg'
 import imgOrganizadores from '@/assets/images/geracao-forte/pr-heitor-e-pra-val.jpg'
 import imgMyllaPortrait from '@/assets/images/geracao-forte/mylla-carvalho-portrait.jpg'
 import imgMyllaBanda from '@/assets/images/geracao-forte/mylla-carvalho-banda.jpg'
@@ -42,7 +43,8 @@ const SPEAKERS = [
   { name: 'PR. MARTINHO CARMONA', photo: imgCarmona  },
   { name: 'PR. JUNIOR FERNANDES', photo: imgJunior   },
   { name: 'PR. HEITOR ALEXANDRE', photo: imgHeitor   },
-  { name: 'PR. EVANDO MARTINS',   photo: imgEvando  },
+  { name: 'PR. RONISTEU ARAUJO',  photo: imgRonisteu },
+  { name: 'PASTORA ESTERLITA SANTOS', photo: imgEsterlita },
 ]
 
 type ScheduleItem = { time: string; activity: string; icon: string; detail?: string }
@@ -61,8 +63,9 @@ const SCHEDULE: { label: string; date: string; color: string; blocks: ScheduleBl
           { time: '20h00', activity: 'Coreografia de Abertura', detail: 'Campo de Redenção', icon: '💃' },
           { time: '20h20', activity: 'Palavra', detail: 'Pr. Heitor Alexandre — Diretor do Campo de Redenção', icon: '📖' },
           { time: '20h30', activity: 'Palavra', detail: 'Pr. Paulo Bengtson — Coord. Estadual de Jovens', icon: '📖' },
-          { time: '20h40', activity: 'Mensagem', detail: 'Pr. Jota Ramalho', icon: '📖' },
-          { time: '22h00', activity: 'Avisos / Jantar', icon: '🍽️' },
+          { time: '20h40', activity: 'Mensagem', detail: 'Pr. Martinho Carmona', icon: '📖' },
+          { time: '21h10', activity: 'Mensagem', detail: 'Pr. Jota Ramalho', icon: '📖' },
+          { time: '22h30', activity: 'Avisos / Jantar', icon: '🍽️' },
         ],
       },
     ],
@@ -76,8 +79,8 @@ const SCHEDULE: { label: string; date: string; color: string; blocks: ScheduleBl
         heading: 'Manhã',
         items: [
           { time: '07h30', activity: 'Café da manhã', icon: '☕' },
-          { time: '08h30', activity: 'Louvor', detail: '1ª Região de Parauapebas', icon: '🎵' },
-          { time: '09h00', activity: 'Mensagem', detail: 'Pr. Martinho Carmona', icon: '📖' },
+          { time: '08h30', activity: 'Louvor', detail: '2ª Região de Parauapebas', icon: '🎵' },
+          { time: '09h00', activity: 'Mensagem', detail: 'Pastora Esterlita Santos', icon: '📖' },
           { time: '09h45', activity: 'Intervalo', icon: '⏸️' },
           { time: '10h00', activity: 'Louvor', detail: 'Equipe de Xinguara', icon: '🎵' },
           { time: '10h30', activity: 'Mensagem', detail: 'Pr. Júnior Fernandes', icon: '📖' },
@@ -90,7 +93,7 @@ const SCHEDULE: { label: string; date: string; color: string; blocks: ScheduleBl
         items: [
           { time: '17h30', activity: 'Amostra de Artes', detail: 'Coord. Campo de Redenção', icon: '🎨' },
           { time: '19h30', activity: 'Louvor', detail: 'Campo de Redenção', icon: '🎵' },
-          { time: '20h00', activity: 'Mensagem', detail: 'Pr. Evando Martins', icon: '📖' },
+          { time: '20h00', activity: 'Mensagem', detail: 'Pastor Ronisteu Araujo', icon: '📖' },
           { time: '21h00', activity: 'Avisos / Jantar', icon: '🍽️' },
           { time: '22h00', activity: 'Show', detail: 'Milla Carvalho e Banda', icon: '🎤' },
         ],
@@ -105,7 +108,7 @@ const SCHEDULE: { label: string; date: string; color: string; blocks: ScheduleBl
       {
         items: [
           { time: '07h30', activity: 'Café da manhã', icon: '☕' },
-          { time: '08h30', activity: 'Louvor', detail: 'Campo de Redenção', icon: '🎵' },
+          { time: '08h30', activity: 'Louvor', detail: '1ª Região de Parauapebas', icon: '🎵' },
           { time: '09h00', activity: 'Mensagem', detail: 'Pr. Heitor Alexandre', icon: '📖' },
           { time: '10h00', activity: 'Premiação / Caravanas', icon: '🏆' },
           { time: '10h20', activity: 'Ministração da Santa Ceia', detail: 'Pastora Val', icon: '✝️' },

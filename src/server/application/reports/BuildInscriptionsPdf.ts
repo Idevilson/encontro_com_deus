@@ -70,6 +70,7 @@ interface PersonRow {
   brinde: boolean
   categoryId: string
   tier: CategoryTier
+  campoMissionario: string
 }
 
 interface CityGroup {
@@ -95,6 +96,18 @@ interface WithheldSummary {
   avulsas: number
   lotePeople: number
   total: number
+}
+
+interface CampoCount {
+  campo: string
+  count: number
+}
+
+const SEM_CAMPO = 'Sem campo'
+
+function normalizeCampo(campo: string | undefined): string {
+  const trimmed = campo?.trim()
+  return trimmed ? trimmed : SEM_CAMPO
 }
 
 export type ReportMode = 'confirmado' | 'pendente'
@@ -166,6 +179,7 @@ export class InscriptionsPdfReport {
     const shirts = this.computeShirtSummary()
     const tierCounts = this.countTiers(tierByCategory)
     const withheld = this.computeWithheld()
+    const campoCounts = computeCampoSummary(avulsasGroups, lotesGroups)
     return renderPdf({
       config: reportConfigFor(this._mode),
       event: this._event,
@@ -175,6 +189,7 @@ export class InscriptionsPdfReport {
       tierCounts,
       tierByCategory,
       withheld,
+      campoCounts,
     })
   }
 
@@ -294,6 +309,24 @@ function finalizeGroups(buckets: Map<string, CityGroup>): CityGroup[] {
   return sorted
 }
 
+function computeCampoSummary(avulsasGroups: CityGroup[], lotesGroups: CityGroup[]): CampoCount[] {
+  const counts = new Map<string, number>()
+  const bump = (campo: string) => counts.set(campo, (counts.get(campo) ?? 0) + 1)
+  for (const group of avulsasGroups) {
+    for (const row of group.rows) bump(row.campoMissionario)
+  }
+  for (const group of lotesGroups) {
+    for (const row of group.rows) bump(row.campoMissionario)
+  }
+  const entries = [...counts.entries()].map(([campo, count]) => ({ campo, count }))
+  entries.sort((a, b) => {
+    if (a.campo === SEM_CAMPO) return 1
+    if (b.campo === SEM_CAMPO) return -1
+    return Number(a.campo) - Number(b.campo)
+  })
+  return entries
+}
+
 function buildTierMap(categorias: EventCategoryDTO[]): Map<string, CategoryTier> {
   const sorted = [...categorias].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
   const map = new Map<string, CategoryTier>()
@@ -322,6 +355,7 @@ function toAvulsaRow(i: InscriptionDTO, tier: CategoryTier, profile?: ReportAcco
     brinde: i.temBrinde === true,
     categoryId: i.categoryId,
     tier,
+    campoMissionario: normalizeCampo(i.campoMissionario),
   }
 }
 
@@ -346,6 +380,7 @@ function toLoteRow(
     brinde,
     categoryId: b.categoryId,
     tier,
+    campoMissionario: normalizeCampo(b.responsavel?.campoMissionario),
   }
 }
 
@@ -457,6 +492,7 @@ async function renderPdf(input: {
   tierCounts: { simples: number; premium: number }
   tierByCategory: Map<string, CategoryTier>
   withheld: WithheldSummary
+  campoCounts: CampoCount[]
 }): Promise<Uint8Array> {
   const doc = await PDFDocument.create()
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica)
@@ -477,6 +513,7 @@ async function renderPdf(input: {
   drawHeader(r, input.event, totalAvulsas, totalLotes, input.tierCounts, input.tierByCategory)
   drawWithheldNotice(r, input.withheld)
   drawShirtSummary(r, input.shirts)
+  drawCampoSummary(r, input.campoCounts)
 
   if (input.avulsasGroups.length > 0) {
     drawTopLevelSection(r, 'INSCRIÇÕES AVULSAS', totalAvulsas)
@@ -714,6 +751,55 @@ function drawShirtSummary(r: Renderer, shirts: ShirtSummary): void {
   })
 
   r.cursor -= BOX_HEIGHT + 8
+}
+
+function drawCampoSummary(r: Renderer, campoCounts: CampoCount[]): void {
+  if (campoCounts.length === 0) return
+
+  const total = campoCounts.reduce((sum, c) => sum + c.count, 0)
+  const title = `Inscrições por campo missionário · ${campoCounts.length} campo${campoCounts.length === 1 ? '' : 's'} · ${total} pessoa${total === 1 ? '' : 's'}`
+
+  ensureSpace(r, SECTION_HEADER_HEIGHT + ROW_HEIGHT)
+  r.page.drawRectangle({
+    x: MARGIN_X,
+    y: r.cursor - SECTION_HEADER_HEIGHT,
+    width: USABLE_WIDTH,
+    height: SECTION_HEADER_HEIGHT,
+    color: COLOR_SECTION_BG,
+  })
+  drawTextAt(r, title, {
+    x: MARGIN_X + 8,
+    y: r.cursor - 15,
+    size: 11,
+    font: r.fontBold,
+    color: COLOR_GOLD,
+  })
+  r.cursor -= SECTION_HEADER_HEIGHT + 6
+
+  const LINE_HEIGHT = 14
+  const ENTRY_GAP = 16
+  const size = 9
+  let x = MARGIN_X
+
+  ensureSpace(r, LINE_HEIGHT)
+  for (const { campo, count } of campoCounts) {
+    const label = campo === SEM_CAMPO ? SEM_CAMPO : `Campo ${campo}`
+    const labelText = `${label}:`
+    const fullWidth = r.fontBold.widthOfTextAtSize(labelText, size) + r.fontRegular.widthOfTextAtSize(` ${count}`, size)
+
+    if (x > MARGIN_X && x + fullWidth > MARGIN_X + USABLE_WIDTH) {
+      r.cursor -= LINE_HEIGHT
+      x = MARGIN_X
+      ensureSpace(r, LINE_HEIGHT)
+    }
+
+    drawTextAt(r, labelText, { x, y: r.cursor - 10, size, font: r.fontBold, color: COLOR_TEXT })
+    x += r.fontBold.widthOfTextAtSize(labelText, size) + 3
+    drawTextAt(r, String(count), { x, y: r.cursor - 10, size, font: r.fontRegular, color: COLOR_TEXT })
+    x += r.fontRegular.widthOfTextAtSize(String(count), size) + ENTRY_GAP
+  }
+
+  r.cursor -= LINE_HEIGHT + 8
 }
 
 function drawCitySection(r: Renderer, group: CityGroup, event: EventDTO, tierByCategory: Map<string, CategoryTier>): void {
